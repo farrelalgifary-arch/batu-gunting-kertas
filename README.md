@@ -1,2 +1,2 @@
-# batu-gunting-kertas
-Aplikasi permainan batu gunting kertas menggunakan Phyton dan StreamLit. 
+# Permainan Tebak Angka
+Aplikasi permainan tebak angka dengan batas kesempatan dan petunjuk menggunakan Python dan Streamlit. 
