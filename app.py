@@ -1,138 +1,67 @@
-import streamlit as st
 import random
+import streamlit as st
 
 st.set_page_config(
-    page_title="Batu Gunting Kertas",
-    page_icon="✊",
-    layout="centered"
+    page_title="Permainan Tebak Kata",
+    page_icon="🔤",
+    layout="centered",
 )
 
-# Judul aplikasi
-st.title("✊ Batu Gunting Kertas ✌️")
-st.subheader("Lawan Komputer!")
-st.write("Pilih salah satu dan coba kalahkan komputer.")
+st.title("🔤 Permainan Tebak Kata")
+st.subheader("Tebak kata rahasia sebelum kesempatanmu habis!")
+st.write("Masukkan tebakanmu di bawah ini dan perhatikan petunjuknya.")
 
-# Inisialisasi skor
-if "skor_pemain" not in st.session_state:
-    st.session_state.skor_pemain = 0
+KATA_RAHASIA = [
+    {"kata": "PYTHON", "petunjuk": "Bahasa pemrograman populer dengan logo ular."},
+    {"kata": "STREAMLIT", "petunjuk": "Library Python untuk membuat aplikasi web interaktif."},
+    {"kata": "GITHUB", "petunjuk": "Platform untuk menyimpan kode dan riwayat commit."},
+    {"kata": "ALGORITMA", "petunjuk": "Langkah-langkah logis untuk menyelesaikan masalah."},
+    {"kata": "DATABASE", "petunjuk": "Tempat terstruktur untuk menyimpan data."},
+]
+MAX_KESEMPATAN = 5
 
-if "skor_komputer" not in st.session_state:
-    st.session_state.skor_komputer = 0
+if "soal" not in st.session_state:
+    st.session_state.soal = random.choice(KATA_RAHASIA)
+    st.session_state.sisa_kesempatan = MAX_KESEMPATAN
+    st.session_state.selesai = False
+    st.session_state.pesan = ""
 
-if "hasil" not in st.session_state:
-    st.session_state.hasil = None
+soal_aktif = st.session_state.soal
+kata_target = soal_aktif["kata"]
 
-# Pilihan permainan
-pilihan = ["Batu", "Gunting", "Kertas"]
-emoji = {
-    "Batu": "✊",
-    "Gunting": "✌️",
-    "Kertas": "✋"
-}
+st.info(f"**Petunjuk:** {soal_aktif['petunjuk']} (Panjang kata: **{len(kata_target)} huruf**)")
+st.metric("Sisa Kesempatan", st.session_state.sisa_kesempatan)
 
-st.divider()
-st.subheader("Pilih pilihanmu:")
+with st.form("form_tebak_kata", clear_on_submit=True):
+    tebakan = st.text_input("Masukkan tebakan kata kamu:").strip().upper()
+    kirim = st.form_submit_button("Tebak Kata")
 
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    if st.button("✊ Batu", use_container_width=True):
-        pemain = "Batu"
-        komputer = random.choice(pilihan)
-
-        if pemain == komputer:
-            hasil = "Seri!"
-        elif (pemain == "Batu" and komputer == "Gunting"):
-            hasil = "Kamu Menang!"
-        else:
-            hasil = "Komputer Menang!"
-
-        if hasil == "Kamu Menang!":
-            st.session_state.skor_pemain += 1
-        elif hasil == "Komputer Menang!":
-            st.session_state.skor_komputer += 1
-
-        st.session_state.hasil = (pemain, komputer, hasil)
-
-with col2:
-    if st.button("✌️ Gunting", use_container_width=True):
-        pemain = "Gunting"
-        komputer = random.choice(pilihan)
-
-        if pemain == komputer:
-            hasil = "Seri!"
-        elif komputer == "Kertas":
-            hasil = "Kamu Menang!"
-        else:
-            hasil = "Komputer Menang!"
-
-        if hasil == "Kamu Menang!":
-            st.session_state.skor_pemain += 1
-        elif hasil == "Komputer Menang!":
-            st.session_state.skor_komputer += 1
-
-        st.session_state.hasil = (pemain, komputer, hasil)
-
-with col3:
-    if st.button("✋ Kertas", use_container_width=True):
-        pemain = "Kertas"
-        komputer = random.choice(pilihan)
-
-        if pemain == komputer:
-            hasil = "Seri!"
-        elif komputer == "Batu":
-            hasil = "Kamu Menang!"
-        else:
-            hasil = "Komputer Menang!"
-
-        if hasil == "Kamu Menang!":
-            st.session_state.skor_pemain += 1
-        elif hasil == "Komputer Menang!":
-            st.session_state.skor_komputer += 1
-
-        st.session_state.hasil = (pemain, komputer, hasil)
-
-# Menampilkan hasil
-if st.session_state.hasil:
-    pemain, komputer, hasil = st.session_state.hasil
-
-    st.divider()
-    st.subheader("Hasil Permainan")
-
-    c1, c2 = st.columns(2)
-
-    with c1:
-        st.metric("Pilihan Kamu", emoji[pemain] + " " + pemain)
-
-    with c2:
-        st.metric("Pilihan Komputer", emoji[komputer] + " " + komputer)
-
-    if hasil == "Kamu Menang!":
-        st.success("🎉 Selamat! Kamu Menang!")
-    elif hasil == "Komputer Menang!":
-        st.error("😅 Komputer Menang! Coba lagi!")
+if kirim and not st.session_state.selesai:
+    if not tebakan:
+        st.session_state.pesan = "warning:Silakan ketik sebuah kata terlebih dahulu."
+    elif tebakan == kata_target:
+        st.session_state.pesan = f"success:Benar! Kata rahasianya memang **{kata_target}**."
+        st.session_state.selesai = True
     else:
-        st.info("🤝 Hasil Seri!")
+        st.session_state.sisa_kesempatan -= 1
+        if st.session_state.sisa_kesempatan <= 0:
+            st.session_state.pesan = f"error:Kesempatan habis! Kata rahasianya adalah **{kata_target}**."
+            st.session_state.selesai = True
+        else:
+            st.session_state.pesan = f"warning:Tebakan **{tebakan}** belum tepat. Coba lagi!"
 
-# Menampilkan skor
-st.divider()
-st.subheader("🏆 Skor Permainan")
+if st.session_state.pesan:
+    jenis, isi = st.session_state.pesan.split(":", 1)
+    if jenis == "success":
+        st.success(isi)
+    elif jenis == "error":
+        st.error(isi)
+    else:
+        st.warning(isi)
 
-c1, c2 = st.columns(2)
-
-c1.metric("Skor Pemain", st.session_state.skor_pemain)
-c2.metric("Skor Komputer", st.session_state.skor_komputer)
-
-# Tombol tambahan
-if st.button("🔄 Main Lagi"):
-    st.session_state.hasil = None
-    st.rerun()
-
-if st.button("Reset Skor"):
-    st.session_state.skor_pemain = 0
-    st.session_state.skor_komputer = 0
-    st.session_state.hasil = None
-    st.rerun()
-
-st.divider()
-st.caption("Aplikasi PTI 12 | Dibuat menggunakan Python dan Streamlit")
+if st.button("Main Lagi / Ganti Kata"):
+    st.session_state.soal = random.choice(KATA_RAHASIA)
+    st.session_state.sisa_kesempatan = MAX_KESEMPATAN
+    st.session_state.selesai = False
+    st.session_state.pesan = ""
+    st.rerun() 
